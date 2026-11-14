@@ -23,8 +23,13 @@ android {
         applicationId = "com.ss2ux.audioconverter"
         minSdk = 29
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
+
+        // FFmpegKit AAR이 제공하는 ABI만 사용
+        ndk {
+            abiFilters += listOf("arm64-v8a", "x86_64")
+        }
     }
 
     signingConfigs {
@@ -51,6 +56,10 @@ android {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
+        // 네이티브 라이브러리 로딩 실패 방지
+        jniLibs {
+            useLegacyPackaging = true
+        }
     }
 }
 
@@ -63,6 +72,6 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.documentfile:documentfile:1.0.1")
 
-    // FFmpegKit maintained (audio package = smaller, includes libmp3lame)
-    implementation("dev.ffmpegkit-maintained:ffmpeg-kit-audio:8.1.7")
+    // FFmpegKit maintained (audio = libmp3lame 포함)
+    implementation("dev.ffmpegkit-maintained:ffmpeg-kit-audio:8.1.9")
 }

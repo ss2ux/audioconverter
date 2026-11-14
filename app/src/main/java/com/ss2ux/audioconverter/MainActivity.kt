@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.provider.DocumentsContract
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -12,7 +11,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -41,7 +39,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -59,8 +56,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.documentfile.provider.DocumentFile
-import com.arthenica.ffmpegkit.FFmpegKit
-import com.arthenica.ffmpegkit.ReturnCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
@@ -455,13 +450,9 @@ private fun convertOne(
             return ConvertStatus.FAILED
         }
 
-        // 2. FFmpeg 변환 (320 kbps CBR, 스테레오, 44.1kHz 유지 시도)
-        // -y : overwrite, -b:a 320k, 품질 우선
-        val cmd = "-y -i \"${tempIn.absolutePath}\" -codec:a libmp3lame -b:a 320k -ar 44100 -ac 2 \"${tempOut.absolutePath}\""
-        val session = FFmpegKit.execute(cmd)
-
-        if (!ReturnCode.isSuccess(session.returnCode)) {
-            // 실패 시 로그 남기고 원본 유지
+        // 2. FFmpeg 변환 (320 kbps CBR)
+        val ok = FfmpegHelper.convertToMp3(tempIn.absolutePath, tempOut.absolutePath)
+        if (!ok) {
             return ConvertStatus.FAILED
         }
 
